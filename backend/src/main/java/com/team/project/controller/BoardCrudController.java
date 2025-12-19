@@ -21,21 +21,6 @@ public class BoardCrudController {
         this.boardService = boardService;
     }
 
-    // 카드 목록
-    @GetMapping
-    public String postList(@RequestParam(required = false) String keyword, HttpSession session, Model model) {
-
-        Members loginMember =
-                (Members) session.getAttribute("loginMember");
-
-        List<Board> list =
-                boardService.getMyBoards(loginMember.getMemberId(), keyword);
-
-        model.addAttribute("list", list);
-
-        return "posts/list";   // 새 JSP
-    }
-
     // 생성 페이지 (모드 선택하고 나서)
     @GetMapping("/new")
     public String createForm(@RequestParam String mode,

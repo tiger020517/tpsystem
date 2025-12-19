@@ -15,7 +15,7 @@
     <!-- 왼쪽 : 로고 -->
     <div class="header-left">
         <a href="${pageContext.request.contextPath}/posts" class="logo-text">
-            TSPsystem
+            TPSystem
         </a>
     </div>
 

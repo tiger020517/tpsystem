@@ -23,22 +23,35 @@
   <div class="page-header">
     <h2 class="page-title">내 작업물</h2>
 
-    <!-- Create 드롭다운 버튼 (beginner disabled, expert만 이동) -->
-    <div class="create-dropdown" onclick="event.stopPropagation()">
-      <button type="button" class="btn-primary" onclick="toggleCreateMenu()">
-        + Create
-      </button>
+    <div class="page-actions">
 
-      <div id="createMenu" class="dropdown-menu">
-        <button type="button" class="dropdown-item disabled" disabled>
-          Beginner (준비중)
+      <!-- 정렬 -->
+      <form method="get" action="${pageContext.request.contextPath}/posts">
+        <input type="hidden" name="keyword" value="${keyword}"/>
+
+        <select name="sort" class="sort-select" onchange="this.form.submit()">
+          <option value="latest" ${sort == 'latest' ? 'selected' : ''}>최신순</option>
+          <option value="title" ${sort == 'title' ? 'selected' : ''}>제목순</option>
+        </select>
+      </form>
+
+      <!-- Create 드롭다운 버튼 (beginner disabled, expert로만 이동) -->
+      <div class="create-dropdown" onclick="event.stopPropagation()">
+        <button type="button" class="btn-primary" onclick="toggleCreateMenu()">
+          + Create
         </button>
-        <button type="button" class="dropdown-item"
-                onclick="location.href='${pageContext.request.contextPath}/posts/new?mode=EXPERT'">
-          Expert
-        </button>
+
+        <div id="createMenu" class="dropdown-menu">
+          <button type="button" class="dropdown-item disabled" disabled>
+            Beginner (준비중)
+          </button>
+          <button type="button" class="dropdown-item"
+                  onclick="location.href='${pageContext.request.contextPath}/posts/new?mode=EXPERT'">
+            Expert
+          </button>
+        </div>
       </div>
-    </div>
+  </div>
   </div>
 
   <c:choose>
@@ -92,6 +105,31 @@
           </div>
         </c:forEach>
       </div>
+
+      <!-- 페이지네이션 -->
+      <c:if test="${totalPages > 1}">
+        <div class="pagination">
+
+          <!-- 이전 -->
+          <c:if test="${currentPage > 1}">
+            <a href="?page=${currentPage - 1}&keyword=${keyword}&sort=${sort}">«</a>
+          </c:if>
+
+          <!-- 페이지 번호 -->
+          <c:forEach begin="1" end="${totalPages}" var="p">
+            <a href="?page=${p}&keyword=${keyword}&sort=${sort}"
+               class="${p == currentPage ? 'active' : ''}">
+                ${p}
+            </a>
+          </c:forEach>
+
+          <!-- 다음 -->
+          <c:if test="${currentPage < totalPages}">
+            <a href="?page=${currentPage + 1}&keyword=${keyword}&sort=${sort}">»</a>
+          </c:if>
+
+        </div>
+      </c:if>
     </c:otherwise>
   </c:choose>
 

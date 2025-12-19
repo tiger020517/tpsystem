@@ -1,5 +1,6 @@
 package com.team.project.controller;
 
+import com.team.project.backend.Board;
 import com.team.project.backend.Members;
 import com.team.project.service.BoardService;
 import org.springframework.stereotype.Controller;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpSession;
+import java.util.List;
 
 
 // 게시판 목록 조회 컨트롤러 (검색 중심 게시판)
@@ -15,34 +17,44 @@ import javax.servlet.http.HttpSession;
 @Controller
 public class BoardController {
 
-    // 게시판 비즈니스 로직 담당 서비스
     private final BoardService boardService;
 
-    // 생성자 주입 방식
     public BoardController(BoardService boardService) {
         this.boardService = boardService;
     }
 
-    // 게시글 목록 페이지 - 검색어 있으면 제목 검색
-    @GetMapping("/list")
-    public String list(@RequestParam(required = false) String keyword,
-                       HttpSession session,
-                       Model model) {
+    @GetMapping("/posts")
+    public String list(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "latest") String sort,
+            @RequestParam(defaultValue = "1") int page,
+            HttpSession session,
+            Model model) {
 
-        // 로그인한 사용자 정보 (Interceptor 통과 후 가져오는 거)
         Members loginMember =
                 (Members) session.getAttribute("loginMember");
 
-        // 로그인한 사용자의 글 목록 보기
-        model.addAttribute(
-                "list",
-                boardService.findByMemberAndKeyword(
-                        loginMember.getMemberId(), keyword)
+        int limit = 6;
+        int offset = (page - 1) * limit;
+
+        List<Board> boards = boardService.getBoards(
+                loginMember,
+                keyword,
+                sort,
+                limit,
+                offset
         );
 
-        // 검색어 유지용
-        model.addAttribute("keyword", keyword);
+        // 전체 개수
+        int totalCount = boardService.countBoards(loginMember, keyword);
+        int totalPages = (int) Math.ceil((double) totalCount / limit); // 전체 페이지 수
 
-        return "list";
+        model.addAttribute("sort", sort);
+        model.addAttribute("list", boards);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+
+        return "posts/list";
     }
 }

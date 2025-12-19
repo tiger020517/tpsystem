@@ -1,6 +1,7 @@
 package com.team.project.service;
 
 import com.team.project.backend.Board;
+import com.team.project.backend.Members;
 import com.team.project.mapper.BoardMapper;
 import org.springframework.stereotype.Service;
 
@@ -18,26 +19,32 @@ public class BoardServiceImpl implements BoardService {
         this.boardMapper = boardMapper;
     }
 
-    // 게시글 목록 조회
-        // BoardService.findByMemberAndKeyword() -> BoardMapper.findByMemberAndKeyword()=> SQL 실행
     @Override
-    public List<Board> findByMemberAndKeyword(String memberId, String keyword) {
-        return boardMapper.findByMemberAndKeyword(memberId, keyword);
-    }
+    public List<Board> getBoards(Members member, String keyword, String sort, int limit, int offset) {
 
-    // 사용자의 게시글 (본인) 전체 목록 조회
-    @Override
-    public List<Board> getMyBoards(String memberId, String keyword) {
-
-        // 검색어 없으면 전체
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return boardMapper.findAllByMemberId(memberId);
+        if ("ADMIN".equals(member.getRole())) {
+            return boardMapper.findAll(keyword, sort, limit, offset);
         }
 
-        // 검색어 있으면 제목 검색
-        return boardMapper.findByMemberIdAndTitle(
-                memberId,
-                "%" + keyword + "%"
+        return boardMapper.findByMemberAndKeyword(
+                member.getMemberId(),
+                keyword,
+                sort,
+                limit,
+                offset
+        );
+    }
+
+    @Override
+    public int countBoards(Members member, String keyword) {
+
+        if ("ADMIN".equals(member.getRole())) {
+            return boardMapper.countAll(keyword);
+        }
+
+        return boardMapper.countByMemberAndKeyword(
+                member.getMemberId(),
+                keyword
         );
     }
 

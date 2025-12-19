@@ -23,7 +23,7 @@
 
         <!-- 로고 -->
         <div class="logo">
-            <span class="logo-text">TSPsystem</span>
+            <span class="logo-text">TPSystem</span>
         </div>
 
         <form method="post"

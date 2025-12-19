@@ -6,10 +6,31 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 public interface BoardMapper {
+
     List<Board> findByMemberAndKeyword(
+            @Param("memberId") String memberId,
+            @Param("keyword") String keyword,
+            @Param("sort") String sort,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+    );
+
+    // admin용 mapper
+    int countByMemberAndKeyword(
             @Param("memberId") String memberId,
             @Param("keyword") String keyword
     );
+
+    List<Board> findAll(
+            @Param("keyword") String keyword,
+            @Param("sort") String sort,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+    );
+
+    int countAll(@Param("keyword") String keyword);
+
+    // admin용 mapper 끝
 
     // 전체 조회
     List<Board> findAllByMemberId(String memberId);

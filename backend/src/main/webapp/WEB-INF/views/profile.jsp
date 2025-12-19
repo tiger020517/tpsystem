@@ -31,7 +31,8 @@
                 <c:when test="${not empty member.profileImage}">
                     <img src="${pageContext.request.contextPath}/images/profile/${member.profileImage}"
                          class="profile-image"
-                         alt="profile">
+                         alt="profile"
+                         onerror="this.src='${pageContext.request.contextPath}/images/profile/default-profile1.jpg'">
                 </c:when>
                 <c:otherwise>
                     <img src="${pageContext.request.contextPath}/images/profile/default-profile1.jpg"

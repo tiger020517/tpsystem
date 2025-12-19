@@ -21,20 +21,26 @@
         <result property="updatedAt" column="updated_at"/>
     </resultMap>
 
+    <!-- 기본 정렬 -->
+    <sql id="orderBy">
+        <choose>
+            <when test="sort == 'title'">
+                ORDER BY title ASC
+            </when>
+            <otherwise>
+                ORDER BY created_at DESC
+            </otherwise>
+        </choose>
+    </sql>
+
     <!--
         memberid: 작성자 id
         keyword: 제목 검색어
             -> 키워드 없으면 전체 조회
             -> 키워드(검색어) 있으면 Like로 포함하는거 검색
     -->
-    <select id="findByMemberAndKeyword"
-            resultType="com.team.project.backend.Board">
-
-        SELECT
-        id,
-        title,
-        member_id AS memberId,
-        created_at AS createdAt
+    <select id="findByMemberAndKeyword" resultMap="boardMap">
+        SELECT *
         FROM posts
         WHERE member_id = #{memberId}
 
@@ -42,16 +48,47 @@
             AND title LIKE CONCAT('%', #{keyword}, '%')
         </if>
 
-        ORDER BY created_at DESC
+        <include refid="orderBy"/>
+
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 사용자 글 개수 -->
+    <select id="countByMemberAndKeyword" resultType="int">
+        SELECT COUNT(*) FROM posts
+        WHERE member_id = #{memberId}
+        <if test="keyword != null and keyword != ''">
+            AND title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+    <!-- admin 전체 조회 -->
+    <select id="findAll" resultMap="boardMap">
+        SELECT *
+        FROM posts
+        <if test="keyword != null and keyword != ''">
+            WHERE title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+
+        <include refid="orderBy"/>
+
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- admin 전체 개수 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM posts
+        <if test="keyword != null and keyword != ''">
+            WHERE title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
     </select>
 
     <!-- 제목 검색 -->
-    <select id="findByMemberIdAndTitle" resultType="com.team.project.backend.Board">
-        SELECT *
-        FROM posts
+    <select id="findByMemberIdAndTitle" resultMap="boardMap">
+        SELECT * FROM posts
         WHERE member_id = #{memberId}
           AND title LIKE #{keyword}
-        ORDER BY updated_at DESC
+        ORDER BY created_at DESC
     </select>
 
     <!-- 이 아래로 게시판 CRUD -->

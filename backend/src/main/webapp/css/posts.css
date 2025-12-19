@@ -30,22 +30,6 @@ body {
     -webkit-text-fill-color: transparent;
 }
 
-.btn-primary {
-    padding: 11px 14px;
-    border: none;
-    border-radius: 10px;
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer;
-    background: linear-gradient(90deg, #6FA8FF, #B197FC);
-    box-shadow: 0 10px 30px rgba(111, 168, 255, 0.15);
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
-.btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(177, 151, 252, 0.35);
-}
-
 /* Create dropdown */
 .create-dropdown {
     position: relative;
@@ -207,3 +191,84 @@ body {
     text-align: right;
 }
 
+/* 페이지네이션 부분 */
+.pagination {
+    margin: 30px 0 10px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.pagination a {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #6f7cff;
+    border: 1px solid #d6dcf0;
+}
+
+.pagination a:hover {
+    background: #eef4ff;
+}
+
+.pagination a.active {
+    background: linear-gradient(90deg, #6FA8FF, #B197FC);
+    color: #fff;
+    border: none;
+}
+
+/* 정렬 css 부분 - create랑 묶기 */
+.page-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-actions form {
+    margin: 0;
+    display: flex;
+}
+
+
+.sort-select,
+.btn-primary {
+    height: 42px;  /* [핵심] 높이를 픽셀로 고정 (기존 Create 버튼과 비슷한 크기) */
+    padding: 0 16px; /* 위아래 패딩 대신 좌우 패딩만 줌 */
+
+    display: inline-flex; /* 내부 글자 정렬을 위해 */
+    align-items: center;  /* 글자 수직 중앙 정렬 */
+    justify-content: center;
+
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.sort-select {
+    border: 1px solid #d6dcf0;
+    background: #fff;
+    color: #333;
+    /* 기존 line-height 등이 있다면 삭제 */
+    box-shadow: 0 6px 18px rgba(111, 168, 255, 0.12);
+}
+.sort-select:hover {
+    background: #eef4ff;
+}
+
+/* 2. Create 버튼 (기존 색상 유지) */
+.btn-primary {
+    border: none;
+    color: #fff;
+    background: linear-gradient(90deg, #6FA8FF, #B197FC);
+    box-shadow: 0 10px 30px rgba(111, 168, 255, 0.15);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(177, 151, 252, 0.35);
+}
