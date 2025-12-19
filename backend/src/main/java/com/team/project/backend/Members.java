@@ -7,8 +7,27 @@ public class Members {
     private String name;
     private String role;
 
+    private String email;
+    private String profileImage;
+
 
     // getter/setter
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getProfileImage() {
+        return profileImage;
+    }
+
+    public void setProfileImage(String profileImage) {
+        this.profileImage = profileImage;
+    }
+
     public String getRole() {
         return role;
     }

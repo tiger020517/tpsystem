@@ -41,14 +41,14 @@
                    autocomplete="off"
                    required />
 
-            <div class="remember">
-                <label>
-                    <input type="checkbox">
-                    Remember me
-                </label>
-            </div>
 
-            <button type="submit">Sign in</button>
+                <button type="submit">Sign in</button>
+
+                <a href="${pageContext.request.contextPath}/signup"
+                   class="btn-signup">
+                    Sign up
+                </a>
+
         </form>
 
         <c:if test="${not empty error}">
@@ -57,6 +57,12 @@
 
     </div>
 </div>
+
+<c:if test="${not empty message}">
+    <script>
+        alert("${message}");
+    </script>
+</c:if>
 
 </body>
 </html>

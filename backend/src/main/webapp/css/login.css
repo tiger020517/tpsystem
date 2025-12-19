@@ -1,4 +1,9 @@
 /* 기본 리셋 */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
 
@@ -48,10 +53,8 @@ body {
 }
 
 /* 입력창 */
-.login-box input[type="text"],
-.login-box input[type="password"] {
+.login-box input {
     width: 100%;
-
     padding: 13px;
     margin-bottom: 14px;
 
@@ -63,27 +66,21 @@ body {
     outline: none;
 }
 
-.login-box input[type="text"]:focus,
-.login-box input[type="password"]:focus {
+.login-box input:not(:placeholder-shown) {
     border-color: #6FA8FF;
     box-shadow: 0 0 0 2px rgba(111, 168, 255, 0.25);
     background-color: #eef4ff;
 }
 
-/* Remember me */
-.remember {
-    text-align: left;
-    font-size: 14px;
-    color: #555;
-
-    margin: 10px 0 18px;
-}
 
 /* 버튼 */
 .login-box button {
     width: 100%;
+    display: block;
+    flex:1;
 
     padding: 13px;
+    margin-bottom: 8px;
 
     background: linear-gradient(90deg, #6FA8FF, #B197FC);
 
@@ -102,6 +99,34 @@ body {
 .login-box button:hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 14px rgba(177, 151, 252, 0.35);
+}
+
+.btn-signup {
+    width: 100%;
+    display: block;
+    margin-top: 0;
+
+    padding: 12px;
+
+    text-align: center;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    color: #6FA8FF;
+    text-decoration: none;
+
+    border: 1px solid #d6dcf0;
+    border-radius: 8px;
+
+    background-color: #ffffff;
+
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-signup:hover {
+    background-color: #eef4ff;
+    box-shadow: 0 4px 10px rgba(111, 168, 255, 0.2);
 }
 
 /* 에러 메시지 */

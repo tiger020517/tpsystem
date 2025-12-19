@@ -33,20 +33,30 @@ public class LoginController {
                         HttpSession session,
                         Model model) {
 
-        // Service를 통해 로그인 시도
-        Members loginMember = membersService.login(memberId, password);
+        // 아이디가 존재하는지 확인
+        Members member = membersService.findById(memberId);
 
-        // 로그인 실패 -> 로그인 페이지로 이동
-        if (loginMember == null) {
-            model.addAttribute("error", "아이디 또는 비밀번호가 틀렸습니다");
+        // 아이디가 틀린 경우
+        if (member == null) {
+            model.addAttribute("error", "존재하지 않는 아이디입니다.");
+            return "login";
+        }
+        
+        // 비밀번호 확인
+        boolean validPassword =
+                membersService.checkPassword(memberId, password);
+
+        // 비밀번호가 틀린경우
+        if (!validPassword) {
+            model.addAttribute("error", "비밀번호가 올바르지 않습니다.");
             return "login";
         }
 
         // 로그인 성공 -> 세션 저장
-        session.setAttribute("loginMember", loginMember);
+        session.setAttribute("loginMember", member);
 
         // 로그인 성공 -> 리스트 페이지로 이동
-        return "redirect:/list";
+        return "redirect:/posts";
     }
 
     // 로그아웃

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    BoardMapper 인터페이스와 매핑됨
+    게시판 관련 SQL 정의
+ -->
+<mapper namespace="com.team.project.mapper.BoardMapper">
+
+    <!--
+    ResultMap 사용
+    -->
+    <resultMap id="boardMap" type="com.team.project.backend.Board">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="memberId" column="member_id"/>
+        <result property="mode" column="mode"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!--
+        memberid: 작성자 id
+        keyword: 제목 검색어
+            -> 키워드 없으면 전체 조회
+            -> 키워드(검색어) 있으면 Like로 포함하는거 검색
+    -->
+    <select id="findByMemberAndKeyword"
+            resultType="com.team.project.backend.Board">
+
+        SELECT
+        id,
+        title,
+        member_id AS memberId,
+        created_at AS createdAt
+        FROM posts
+        WHERE member_id = #{memberId}
+
+        <if test="keyword != null and keyword != ''">
+            AND title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 제목 검색 -->
+    <select id="findByMemberIdAndTitle" resultType="com.team.project.backend.Board">
+        SELECT *
+        FROM posts
+        WHERE member_id = #{memberId}
+          AND title LIKE #{keyword}
+        ORDER BY updated_at DESC
+    </select>
+
+    <!-- 이 아래로 게시판 CRUD -->
+
+    <!-- 전체 게시글 -->
+    <select id="findAllByMemberId" resultMap="boardMap">
+        SELECT * FROM posts
+        WHERE member_id = #{memberId}
+        ORDER BY updated_at DESC, created_at DESC
+    </select>
+
+    <select id="findById" resultMap="boardMap">
+        SELECT * FROM posts WHERE id = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO posts (title, member_id, mode)
+        VALUES (#{title}, #{memberId}, #{mode})
+    </insert>
+
+    <update id="update">
+        UPDATE posts
+        SET title = #{title},
+            mode = #{mode}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM posts WHERE id = #{id}
+    </delete>
+
+
+</mapper>
