@@ -1,0 +1,274 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Noto Sans KR", Arial, sans-serif;
+    background: linear-gradient(135deg, #eef4ff, #f5f0ff);
+}
+
+.page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 22px 18px;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #6FA8FF, #B197FC);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Create dropdown */
+.create-dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 40px;
+    min-width: 180px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #d6dcf0;
+    box-shadow: 0 10px 30px rgba(111, 168, 255, 0.15);
+    overflow: hidden;
+    z-index: 10;
+}
+
+.dropdown-item {
+    width: 100%;
+    padding: 12px 12px;
+    text-align: left;
+    background: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+.dropdown-item:hover {
+    background: #eef4ff;
+}
+.dropdown-item.disabled {
+    color: #999;
+    cursor: not-allowed;
+}
+.dropdown-item.disabled:hover {
+    background: #fff;
+}
+
+/* Empty */
+.empty-box {
+    padding: 22px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #d6dcf0;
+    box-shadow: 0 10px 30px rgba(111, 168, 255, 0.12);
+    color: #555;
+}
+
+/* Grid cards */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.post-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #d6dcf0;
+    box-shadow: 0 10px 30px rgba(111, 168, 255, 0.12);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(111, 168, 255, 0.18);
+}
+
+.card-color {
+    height: 94px;
+}
+
+.card-body {
+    padding: 14px 14px 16px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #111;
+    line-height: 1.25;
+}
+
+.card-meta {
+    font-size: 13px;
+    color: #666;
+    display: grid;
+    gap: 4px;
+}
+
+/* ⋮ menu */
+.card-menu {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #d6dcf0;
+    background: rgba(255,255,255,0.9);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.menu-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 38px;
+
+    min-width: 80px;
+    padding: 4px 0;
+
+    border-radius: 12px;
+    border: 1px solid #e3e7f5;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+
+    z-index: 20;
+}
+
+.menu-dropdown form {
+    margin: 0;
+}
+
+.menu-dropdown button {
+    width: 100%;
+    display: block;
+
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 700;
+}
+
+.menu-dropdown button:hover {
+    background: rgba(224, 49, 49, 0.08);
+}
+
+.menu-dropdown button.danger {
+    color: #e03131;
+}
+
+.mode-tag {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6f7cff;
+    text-align: right;
+}
+
+/* 페이지네이션 부분 */
+.pagination {
+    margin: 30px 0 10px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.pagination a {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #6f7cff;
+    border: 1px solid #d6dcf0;
+}
+
+.pagination a:hover {
+    background: #eef4ff;
+}
+
+.pagination a.active {
+    background: linear-gradient(90deg, #6FA8FF, #B197FC);
+    color: #fff;
+    border: none;
+}
+
+/* 정렬 css 부분 - create랑 묶기 */
+.page-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-actions form {
+    margin: 0;
+    display: flex;
+}
+
+
+.sort-select,
+.btn-primary {
+    height: 42px;  /* [핵심] 높이를 픽셀로 고정 (기존 Create 버튼과 비슷한 크기) */
+    padding: 0 16px; /* 위아래 패딩 대신 좌우 패딩만 줌 */
+
+    display: inline-flex; /* 내부 글자 정렬을 위해 */
+    align-items: center;  /* 글자 수직 중앙 정렬 */
+    justify-content: center;
+
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.sort-select {
+    border: 1px solid #d6dcf0;
+    background: #fff;
+    color: #333;
+    /* 기존 line-height 등이 있다면 삭제 */
+    box-shadow: 0 6px 18px rgba(111, 168, 255, 0.12);
+}
+.sort-select:hover {
+    background: #eef4ff;
+}
+
+/* 2. Create 버튼 (기존 색상 유지) */
+.btn-primary {
+    border: none;
+    color: #fff;
+    background: linear-gradient(90deg, #6FA8FF, #B197FC);
+    box-shadow: 0 10px 30px rgba(111, 168, 255, 0.15);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(177, 151, 252, 0.35);
+}

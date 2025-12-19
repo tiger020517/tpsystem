@@ -1,0 +1,180 @@
+* {
+    box-sizing: border-box;
+}
+
+/* ===== Header 전체 ===== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    height: 90px;
+    padding: 0 40px;
+
+    background-color: #ffffff;
+    border-bottom: 1px solid #e6ebf5;
+}
+
+/* ===== 왼쪽 로고 ===== */
+.header-left {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.logo-text {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+
+    line-height: normal;
+    margin-bottom: 18px;
+
+    display: flex;
+    align-items: center;
+
+    text-decoration: none;
+
+    background: linear-gradient(90deg, #6FA8FF, #B197FC);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ===== 오른쪽 영역 ===== */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    height: 100%;
+}
+
+.header-search {
+    display: flex;
+    align-items: center;
+}
+
+.search-wrapper {
+    position: relative; /* 내부에 아이콘을 겹치기않게 하기 위해서 */
+    width: 380px;
+
+    display: flex;
+    align-items: center;
+}
+
+.header-search input {
+    width: 100%;
+    height: 46px;
+
+    /* 오른쪽에 아이콘 들어갈 공간 확보 (패딩 조절) */
+    padding: 0 48px 0 20px;
+
+    font-size: 15px;
+
+    border: 1px solid #d6dcf0;
+    border-radius: 23px; /* 둥글게 */
+
+    outline: none;
+    background-color: #ffffff;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.header-search input:focus {
+    border-color: #6FA8FF;
+    box-shadow: 0 0 0 2px rgba(111, 168, 255, 0.25);
+    background-color: #eef4ff;
+}
+
+.search-icon {
+    position: absolute;
+    right: 16px;
+
+    width: 20px;
+    height: 20px;
+
+    color: #a0a7bd;     /* 아이콘 색상 (연한 회색) */
+    pointer-events: none; /* 아이콘 클릭해도 input에 입력되게 */
+}
+
+/* ===== 프로필 ===== */
+.profile-wrapper {
+    position: relative; /* 드롭다운 위치 기준점 */
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+
+    cursor: pointer;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 14px;
+
+    width: 46px;
+    height: 46px;
+
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+}
+
+.profile:hover {
+    background-color: #f2f4fa;
+}
+
+.profile img {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* 드롭다운 메뉴 */
+.profile-dropdown {
+    display: none; /* 평소에는 안 보이게*/
+
+    position: absolute;
+    top: 64px;
+    right: 0;
+
+    width: 160px;
+    background-color: white;
+    border: 1px solid #e6ebf5;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    overflow: hidden;
+    z-index: 1000;
+}
+
+/* 마우스 올리면 보이게 */
+.profile-wrapper:hover .profile-dropdown {
+    display: block;
+}
+
+.dropdown-item {
+    display: block;
+
+    padding: 12px 18px;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    color: #333;
+    text-decoration: none;
+
+    transition: background-color 0.15s ease;
+}
+
+.dropdown-item:hover {
+    background-color: #f2f4fa;
+}
+
+.dropdown-item.logout {
+    color: #e03131;
+}
+
