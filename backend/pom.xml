@@ -69,6 +69,24 @@
             <version>2.7.4</version>
         </dependency>
 
+        <!-- MyBatis-spring -->
+        <!-- Spring JDBC (MyBatis-Spring 필수) -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+            <version>5.3.18</version>
+        </dependency>
+
+        <!-- jstl -->
+        <!-- https://mvnrepository.com/artifact/jstl/jstl -->
+        <dependency>
+            <groupId>jstl</groupId>
+            <artifactId>jstl</artifactId>
+            <version>1.2</version>
+        </dependency>
+
+
+
     </dependencies>
 
     <build>
