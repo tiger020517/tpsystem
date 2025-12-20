@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import mermaid from "mermaid";
 
-// Mermaid 초기 설정
 mermaid.initialize({
   startOnLoad: true,
   theme: "default",
@@ -12,15 +11,14 @@ mermaid.initialize({
 const BeginnerMode = () => {
   const [step, setStep] = useState(1);
 
-  // 7단계 데이터 상태
   const [formData, setFormData] = useState({
-    step1: "", // 문제 정의
-    step2: "", // 문제 범위
-    step3: [{ id: 1, name: "", weight: 0 }], // 분석 요소들 (노드 생성용)
-    step4: {}, // 분석 요소 상세 (노드 내부 텍스트)
-    step5: [{ id: 1, name: "" }], // 능력 범위들 (노드 생성용)
-    step6: {}, // 능력 상세 (노드 내부 텍스트)
-    step7: "", // 최종 해결책
+    step1: "", 
+    step2: "", 
+    step3: [{ id: 1, name: "", weight: 0 }], 
+    step4: {}, 
+    step5: [{ id: 1, name: "" }], 
+    step6: {}, 
+    step7: "", 
   });
 
   const mermaidRef = useRef(null);
@@ -29,73 +27,73 @@ const BeginnerMode = () => {
   const handleTextChange = (e, field) => {
     setFormData({ ...formData, [field]: e.target.value });
   };
-
   const addItem = (stepKey) => {
     const newItem = { id: Date.now(), name: "", weight: 0 };
     setFormData({ ...formData, [stepKey]: [...formData[stepKey], newItem] });
   };
-
   const removeItem = (stepKey, id) => {
     setFormData({ ...formData, [stepKey]: formData[stepKey].filter(i => i.id !== id) });
   };
-
   const handleItemChange = (stepKey, id, field, value) => {
     const updated = formData[stepKey].map(i => i.id === id ? { ...i, [field]: value } : i);
     setFormData({ ...formData, [stepKey]: updated });
   };
-
   const handleDetailChange = (stepKey, parentId, value) => {
     setFormData({ ...formData, [stepKey]: { ...formData[stepKey], [parentId]: value } });
   };
 
-  const totalWeight = formData.step3.reduce((acc, cur) => acc + Number(cur.weight), 0);
-
-  // --- [핵심] Mermaid 다이어그램 생성 로직 ---
+  // --- [핵심] Mermaid 생성 로직 수정 ---
   const generateMermaid = () => {
     let diagram = `classDiagram\n  direction TB\n`;
 
-    // 1 & 2단계: 최상위 문제 정의 클래스
-    const safeProblem = (formData.step1 || "Problem").replace(/\s/g, "_").substring(0, 15);
-    const safeScope = (formData.step2 || "None").replace(/\s/g, "_");
+    // 1. Root_Problem
+    // 1단계(속성), 2단계(메서드화)
+    const pTitle = (formData.step1 || "문제미정").replace(/"/g, "'").substring(0, 15);
+    const pScope = (formData.step2 || "범위미정").replace(/"/g, "'");
     
-    diagram += `  class Root_Problem {\n    +Definition: ${safeProblem}\n    +Scope: ${safeScope}\n  }\n`;
+    diagram += `  class Root_Problem {\n     문제 정의: ${pTitle}\n    범위: ("${pScope}")\n  }\n`;
 
-    // 3 & 4단계: 분석 요소별 독립 클래스 생성
-    formData.step3.forEach((item) => {
-      const nodeName = `Analysis_${item.id}`;
-      const title = (item.name || "Factor").replace(/\s/g, "_");
-      const detail = (formData.step4[item.id] || "TBD").replace(/\n/g, " ").replace(/\s/g, "_").substring(0, 20);
+    // 2. Component_N (3단계+4단계)
+    formData.step3.forEach((item, index) => {
+      const className = `Component_${index + 1}`;
+      const name = (item.name || "요소").replace(/\s/g, "_");
+      // 4단계 내용은 () 안에 넣어서 메서드처럼 표현 -> 3번째 칸으로 이동
+      const detail = (formData.step4[item.id] || "내용없음").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 20);
       
-      diagram += `  class ${nodeName} {\n    <<${title}>>\n    +Weight: ${item.weight}%\n    +Detail: ${detail}\n  }\n`;
-      diagram += `  Root_Problem <|-- ${nodeName}\n`;
+      diagram += `  class ${className} {\n    요소: ${name}\n     비중: ${item.weight}%\n    Detail: ("${detail}")\n  }\n`;
+      
+      // 화살표: Root -> Component (아래로 흐름)
+      diagram += `  Root_Problem --> ${className}\n`;
     });
 
-    // 5 & 6단계: 능력별 독립 클래스 생성
-    formData.step5.forEach((item) => {
-      const nodeName = `Resource_${item.id}`;
-      const title = (item.name || "Capability").replace(/\s/g, "_");
-      const detail = (formData.step6[item.id] || "TBD").replace(/\n/g, " ").replace(/\s/g, "_").substring(0, 20);
-      
-      diagram += `  class ${nodeName} {\n    <<${title}>>\n    +How_to: ${detail}\n  }\n`;
-      
-      // 모든 분석 노드와 연결하여 계층 구조 형성
-      formData.step3.forEach(p => {
-        diagram += `  Analysis_${p.id} <|-- ${nodeName}\n`;
+    // 3. Ability_N (5단계+6단계)
+    formData.step5.forEach((item, index) => {
+      const className = `Ability_${index + 1}`;
+      const name = (item.name || "능력").replace(/\s/g, "_");
+      // 6단계 내용은 () 안에 넣어서 메서드처럼 표현
+      const detail = (formData.step6[item.id] || "내용없음").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 20);
+
+      diagram += `  class ${className} {\n    능력: ${name}\n    활용: ("${detail}")\n  }\n`;
+
+      // 화살표: 모든 Component -> Ability (M:N 관계 표현)
+      // (너무 복잡하면 대표로 첫번째 Component와만 연결할 수도 있음. 여기선 전체 연결)
+      formData.step3.forEach((_, cIdx) => {
+         diagram += `  Component_${cIdx + 1} --> ${className}\n`;
       });
     });
 
-    // 7단계: 최종 해결책 클래스
-    const solutionText = (formData.step7 || "TBD").replace(/\n/g, " ").replace(/\s/g, "_").substring(0, 30);
-    diagram += `  class Final_Solution {\n    +Strategy: ${solutionText}\n  }\n`;
-    
-    formData.step5.forEach(s => {
-      diagram += `  Resource_${s.id} <|-- Final_Solution\n`;
+    // 4. Final_Solution (7단계)
+    const solText = (formData.step7 || "해결책미정").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 30);
+    diagram += `  class Final_Solution {\n    결론: "${solText}"\n  한마디: (당신의 문제가 해결되길 바랍니다.)}\n`;
+
+    // 화살표: Ability -> Solution
+    formData.step5.forEach((_, aIdx) => {
+      diagram += `  Ability_${aIdx + 1} --> Final_Solution\n`;
     });
 
     return diagram;
   };
 
-  // 실시간 렌더링 효과
   useEffect(() => {
     if (mermaidRef.current) {
       mermaidRef.current.removeAttribute("data-processed");
@@ -105,75 +103,78 @@ const BeginnerMode = () => {
         mermaid.render("mermaid-svg-" + Date.now(), content).then((res) => {
           mermaidRef.current.innerHTML = res.svg;
         });
-      } catch (e) { console.log("Rendering error...", e); }
+      } catch (e) { console.log("Drawing...", e); }
     }
   }, [formData, step]);
 
+  // --- 렌더링 UI (이전과 동일) ---
   const renderStep = () => {
     switch (step) {
       case 1: return (
         <div>
-          <h4>1단계: 문제 정의</h4>
-          <input className="form-input" value={formData.step1} onChange={(e) => handleTextChange(e, "step1")} placeholder="무엇이 문제인가요?" />
+          <h4>1단계: 문제 정의 (Class Attribute)</h4>
+          <input className="form-input" value={formData.step1} onChange={(e) => handleTextChange(e, "step1")} placeholder="문제의 핵심을 한 문장으로" />
         </div>
       );
       case 2: return (
         <div>
-          <h4>2단계: 문제 범위</h4>
-          <input className="form-input" value={formData.step2} onChange={(e) => handleTextChange(e, "step2")} placeholder="어떤 분야의 문제인가요? (예: 학업, 업무)" />
+          <h4>2단계: 문제 범위 (Class Method)</h4>
+          <input className="form-input" value={formData.step2} onChange={(e) => handleTextChange(e, "step2")} placeholder="예: Frontend, Network (괄호 안에 들어갑니다)" />
         </div>
       );
       case 3: return (
         <div>
-          <h4>3단계: 분석 요소 (추가 시 새 노드 생성)</h4>
+          <h4>3단계: 분석 요소 (Component 생성)</h4>
           {formData.step3.map((item, idx) => (
             <div key={item.id} className="dynamic-row">
-              <input placeholder="요소 명칭" value={item.name} onChange={(e) => handleItemChange("step3", item.id, "name", e.target.value)} />
+              <span style={{alignSelf:'center', fontWeight:'bold', marginRight:'5px'}}>Component_{idx+1}</span>
+              <input placeholder="요소 이름" value={item.name} onChange={(e) => handleItemChange("step3", item.id, "name", e.target.value)} />
               <input type="number" placeholder="%" value={item.weight} onChange={(e) => handleItemChange("step3", item.id, "weight", e.target.value)} style={{width: '60px'}} />
               {idx > 0 && <button onClick={() => removeItem("step3", item.id)}>-</button>}
             </div>
           ))}
-          <button onClick={() => addItem("step3")}>+ 요소 추가</button>
+          <button onClick={() => addItem("step3")}>+ Component 추가</button>
         </div>
       );
       case 4: return (
         <div>
-          <h4>4단계: 요소별 상세 기술 (노드 내부 반영)</h4>
-          {formData.step3.map((p) => (
+          <h4>4단계: 요소 상세 (Component Method)</h4>
+          {formData.step3.map((p, idx) => (
             <div key={p.id} className="detail-box">
-              <label>📌 {p.name || "Factor"}</label>
-              <textarea value={formData.step4[p.id] || ""} onChange={(e) => handleDetailChange("step4", p.id, e.target.value)} />
+              <label>Component_{idx+1} : {p.name}</label>
+              <textarea placeholder="괄호() 안에 들어갈 상세 내용" value={formData.step4[p.id] || ""} onChange={(e) => handleDetailChange("step4", p.id, e.target.value)} />
             </div>
           ))}
         </div>
       );
       case 5: return (
         <div>
-          <h4>5단계: 나의 능력 (추가 시 새 노드 생성)</h4>
+          <h4>5단계: 나의 능력 (Ability 생성)</h4>
           {formData.step5.map((item, idx) => (
             <div key={item.id} className="dynamic-row">
-              <input placeholder="능력/스택 명칭" value={item.name} onChange={(e) => handleItemChange("step5", item.id, "name", e.target.value)} />
+              <span style={{alignSelf:'center', fontWeight:'bold', marginRight:'5px'}}>Ability_{idx+1}</span>
+              <input placeholder="능력 이름" value={item.name} onChange={(e) => handleItemChange("step5", item.id, "name", e.target.value)} />
               {idx > 0 && <button onClick={() => removeItem("step5", item.id)}>-</button>}
             </div>
           ))}
-          <button onClick={() => addItem("step5")}>+ 능력 추가</button>
+          <button onClick={() => addItem("step5")}>+ Ability 추가</button>
         </div>
       );
       case 6: return (
         <div>
-          <h4>6단계: 능력 활용 상세 (노드 내부 반영)</h4>
-          {formData.step5.map((p) => (
+          <h4>6단계: 능력 활용 (Ability Method)</h4>
+          {formData.step5.map((p, idx) => (
             <div key={p.id} className="detail-box">
-              <label>🛠 {p.name || "Skill"}</label>
-              <textarea value={formData.step6[p.id] || ""} onChange={(e) => handleDetailChange("step6", p.id, e.target.value)} />
+              <label>Ability_{idx+1} : {p.name}</label>
+              <textarea placeholder="괄호() 안에 들어갈 활용 방안" value={formData.step6[p.id] || ""} onChange={(e) => handleDetailChange("step6", p.id, e.target.value)} />
             </div>
           ))}
         </div>
       );
       case 7: return (
         <div>
-          <h4>7단계: 최종 해결책</h4>
-          <textarea className="solution-area" value={formData.step7} onChange={(e) => handleTextChange(e, "step7")} placeholder="전체적인 해결 전략을 적어주세요." />
+          <h4>7단계: 최종 해결책 (Solution Method)</h4>
+          <textarea className="solution-area" value={formData.step7} onChange={(e) => handleTextChange(e, "step7")} placeholder="최종 해결 전략 (괄호 안에 들어갑니다)" />
         </div>
       );
       default: return null;
@@ -187,7 +188,7 @@ const BeginnerMode = () => {
         {renderStep()}
         <div className="nav-buttons">
           <button disabled={step === 1} onClick={() => setStep(step - 1)}>이전</button>
-          {step < 7 ? <button onClick={() => setStep(step + 1)}>다음</button> : <button className="btn-save" onClick={() => alert("저장되었습니다!")}>완료</button>}
+          {step < 7 ? <button onClick={() => setStep(step + 1)}>다음</button> : <button className="btn-save" onClick={() => alert("저장 완료!")}>완료</button>}
         </div>
       </div>
       <div className="visual-panel">
@@ -196,7 +197,7 @@ const BeginnerMode = () => {
       <style>{`
         .beginner-container { display: flex; height: 100vh; font-family: sans-serif; }
         .wizard-panel { flex: 1; padding: 40px; display: flex; flex-direction: column; background: #fff; border-right: 1px solid #eee; }
-        .visual-panel { flex: 1.5; background: #f8f9fa; padding: 20px; overflow: auto; display: flex; justify-content: center; }
+        .visual-panel { flex: 1.5; background: #f8f9fa; padding: 20px; overflow: hidden; display: flex; justify-content: center; align-items: start; }
         .step-indicator { color: #888; margin-bottom: 10px; font-weight: bold; }
         .form-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
         .dynamic-row { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -208,7 +209,7 @@ const BeginnerMode = () => {
         .nav-buttons { margin-top: auto; display: flex; justify-content: space-between; }
         .nav-buttons button { padding: 10px 25px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
         .btn-save { background: #007bff !important; color: #fff !important; border: none !important; }
-        .mermaid { width: 100%; height: 100%; }
+        .mermaid { width: 100%; }
       `}</style>
     </div>
   );
