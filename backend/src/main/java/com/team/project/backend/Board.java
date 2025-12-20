@@ -1,8 +1,8 @@
 package com.team.project.backend;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.time.ZoneId;
+import java.util.Date;
 
 // Board DTO
 public class Board {
@@ -10,6 +10,7 @@ public class Board {
     private String title; // 제목
     private String memberId; // 작성자 id
     private String mode; // 초보자 모드, 숙련자 모드
+    private String content;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
