@@ -54,9 +54,9 @@
     <!-- DataSource (DB 연결 정보) -->
     <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
         <property name="driverClassName" value="org.mariadb.jdbc.Driver"/>
-        <property name="url" value="jdbc:mariadb://walab.handong.edu/W25_22200145"/>
-        <property name="username" value="W25_22200145"/>
-        <property name="password" value="So7Naj"/>
+        <property name="url" value="jdbc:mariadb://walab.handong.edu/W25_22200182"/>
+        <property name="username" value="W25_22200182"/>
+        <property name="password" value="jooPh7"/>
     </bean>
 
     <!-- SqlSessionFactory -->
@@ -69,5 +69,20 @@
     <bean id="multipartResolver"
           class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
 
+    <mvc:interceptors>
+        <mvc:interceptor>
+            <mvc:mapping path="/**"/>
 
+            <mvc:exclude-mapping path="/login"/>
+            <mvc:exclude-mapping path="/logout"/>
+            <mvc:exclude-mapping path="/signup/"/>
+            <mvc:exclude-mapping path="/signup/**"/>
+            <mvc:exclude-mapping path="/css/**"/>
+            <mvc:exclude-mapping path="/images/**"/>
+
+            <mvc:exclude-mapping path="/api/**"/>
+
+            <bean class="com.team.project.interceptor.LoginCheckInterceptor"/>
+        </mvc:interceptor>
+    </mvc:interceptors>
 </beans>
