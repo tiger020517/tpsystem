@@ -9,7 +9,7 @@ mermaid.initialize({
   class: { useMaxWidth: false },
 });
 
-// --- DSL 파서 (텍스트 -> JSON 변환) ---
+// --- [A] DSL 파서 (DSL Text -> JSON Object) ---
 const parseDSL = (text) => {
   const lines = text.split("\n");
   const data = {
@@ -53,7 +53,34 @@ const parseDSL = (text) => {
   return data;
 };
 
+// --- [B] DSL 생성기 (JSON Object -> DSL Text) 역변환용 ---
+const generateDSL = (data) => {
+  let dsl = "";
+  if (data.step1) dsl += `P: ${data.step1}\n`;
+  if (data.step2) dsl += `S: ${data.step2}\n\n`;
+
+  if (data.step3 && Array.isArray(data.step3)) {
+    data.step3.forEach(item => {
+      const detail = data.step4[item.id] || "";
+      dsl += `C: ${item.name} (${item.weight}%) -> ${detail}\n`;
+    });
+    dsl += "\n";
+  }
+
+  if (data.step5 && Array.isArray(data.step5)) {
+    data.step5.forEach(item => {
+      const detail = data.step6[item.id] || "";
+      dsl += `A: ${item.name} -> ${detail}\n`;
+    });
+    dsl += "\n";
+  }
+
+  if (data.step7) dsl += `SOL: ${data.step7}`;
+  return dsl;
+};
+
 const ExpertMode = () => {
+  // 초기값: 템플릿
   const [code, setCode] = useState(`P: 프로젝트 배포 실패
 S: DevOps, Network
 
@@ -67,9 +94,31 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
 
   const mermaidRef = useRef(null);
 
-  // --- ★ DB 저장 핸들러 ---
+  // --- [1] 데이터 로딩 (Load) ---
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    if (id) {
+      fetch(`/api/board/${id}`)
+        .then(res => res.json())
+        .then(result => {
+          if (result.status === "success") {
+            const board = result.data;
+            if (board.content) {
+              const jsonContent = JSON.parse(board.content);
+              // JSON을 다시 DSL 문법으로 변환하여 에디터에 표시
+              const dslText = generateDSL(jsonContent);
+              setCode(dslText);
+            }
+          }
+        })
+        .catch(err => console.error("Load Error:", err));
+    }
+  }, []);
+
+  // --- [2] DB 저장 핸들러 (Save) ---
   const handleSave = async () => {
-    // 1. DSL 파싱
     const parsedData = parseDSL(code);
 
     if (!parsedData.step1) {
@@ -77,7 +126,6 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
       return;
     }
 
-    // 2. 데이터 포장 (BeginnerMode와 호환되는 JSON 구조)
     const payload = {
       title: parsedData.step1,
       mode: "EXPERT",
@@ -103,7 +151,7 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
     }
   };
 
-  // --- Mermaid 생성 (BeginnerMode와 동일 로직) ---
+  // --- [3] Mermaid 생성 로직 (Beginner와 동일) ---
   const generateMermaid = (formData) => {
     let diagram = `classDiagram\n  direction TB\n`;
 
@@ -126,7 +174,7 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
       diagram += `  class ${className} {\n    능력: ${name}\n    활용: ("${detail}")\n  }\n`;
     });
 
-    // 1:1 연결 로직
+    // 1:1 연결
     formData.step3.forEach((_, cIdx) => {
         let targetIdx = cIdx;
         if (targetIdx >= formData.step5.length) targetIdx = formData.step5.length - 1;

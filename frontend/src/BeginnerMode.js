@@ -24,7 +24,32 @@ const BeginnerMode = () => {
 
   const mermaidRef = useRef(null);
 
-  // --- 입력 핸들러 ---
+  // --- [1] 데이터 로딩 (Load) ---
+  useEffect(() => {
+    // URL에서 ?id=숫자 파라미터 확인
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    if (id) {
+      fetch(`/api/board/${id}`)
+        .then((res) => res.json())
+        .then((result) => {
+          if (result.status === "success") {
+            const board = result.data;
+            if (board.content) {
+              // DB의 JSON 문자열을 객체로 변환하여 상태 적용
+              const parsedData = JSON.parse(board.content);
+              setFormData(parsedData);
+            }
+          } else {
+            console.error("Load failed:", result.message);
+          }
+        })
+        .catch((err) => console.error("API Error:", err));
+    }
+  }, []);
+
+  // --- [2] 입력 핸들러 ---
   const handleTextChange = (e, field) => {
     setFormData({ ...formData, [field]: e.target.value });
   };
@@ -43,7 +68,7 @@ const BeginnerMode = () => {
     setFormData({ ...formData, [stepKey]: { ...formData[stepKey], [parentId]: value } });
   };
 
-  // --- ★ DB 저장 핸들러 ---
+  // --- [3] DB 저장 핸들러 (Save) ---
   const handleSave = async () => {
     if (!formData.step1) {
       alert("1단계 문제 정의는 필수입니다!");
@@ -53,11 +78,10 @@ const BeginnerMode = () => {
     const payload = {
       title: formData.step1,
       mode: "BEGINNER",
-      content: JSON.stringify(formData), // 전체 데이터를 JSON 문자열로 변환
+      content: JSON.stringify(formData), // 객체를 JSON 문자열로 변환
     };
 
     try {
-      // package.json에 "proxy": "http://localhost:8080" 설정 필요
       const response = await fetch('/api/board/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -66,32 +90,30 @@ const BeginnerMode = () => {
 
       const result = await response.json();
       if (result.status === 'success') {
-        alert("저장되었습니다! 💾");
-        // 저장 후 메인으로 이동하려면 아래 주석 해제
-        // window.location.href = "/posts";
+        alert("성공적으로 저장되었습니다! 💾");
+        // 저장 후 목록으로 이동하고 싶으면 아래 주석 해제
+        // window.location.href = "http://localhost:8080/posts";
       } else {
         alert("저장 실패: " + result.message);
       }
     } catch (error) {
       console.error("Save Error:", error);
-      alert("서버 연결에 실패했습니다.");
+      alert("서버 연결 실패");
     }
   };
 
-  // --- Mermaid 생성 로직 (1:1 연결 버전) ---
+  // --- [4] Mermaid 생성 로직 (1:1 연결) ---
   const generateMermaid = () => {
     let diagram = `classDiagram\n  direction TB\n`;
 
     const pTitle = (formData.step1 || "문제미정").replace(/\s/g, "_").replace(/"/g, "'").substring(0, 15);
     const pScope = (formData.step2 || "범위미정").replace(/"/g, "'");
-    
     diagram += `  class Root_Problem {\n    문제_정의: ${pTitle}\n    범위: ("${pScope}")\n  }\n`;
 
     formData.step3.forEach((item, index) => {
       const className = `Component_${index + 1}`;
       const name = (item.name || "요소").replace(/\s/g, "_");
       const detail = (formData.step4[item.id] || "내용없음").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 20);
-      
       diagram += `  class ${className} {\n    요소: ${name}\n    비중: ${item.weight}%\n    Detail: ("${detail}")\n  }\n`;
       diagram += `  Root_Problem --> ${className}\n`;
     });
@@ -100,7 +122,6 @@ const BeginnerMode = () => {
       const className = `Ability_${index + 1}`;
       const name = (item.name || "능력").replace(/\s/g, "_");
       const detail = (formData.step6[item.id] || "내용없음").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 20);
-
       diagram += `  class ${className} {\n    능력: ${name}\n    활용: ("${detail}")\n  }\n`;
     });
 
@@ -108,7 +129,6 @@ const BeginnerMode = () => {
     formData.step3.forEach((_, cIdx) => {
         let targetIdx = cIdx;
         if (targetIdx >= formData.step5.length) targetIdx = formData.step5.length - 1;
-        
         if (formData.step5[targetIdx]) {
             diagram += `  Component_${cIdx + 1} --> Ability_${targetIdx + 1}\n`;
         }
@@ -137,6 +157,7 @@ const BeginnerMode = () => {
     }
   }, [formData, step]);
 
+  // --- [5] UI 렌더링 ---
   const renderStep = () => {
     switch (step) {
       case 1: return (
