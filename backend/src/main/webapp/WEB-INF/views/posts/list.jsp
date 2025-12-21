@@ -1,13 +1,8 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: 원중
-  Date: 2025-12-19
-  Time: 오전 11:54
-  To change this template use File | Settings | File Templates.
---%>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%-- 1. 문자열 처리용 함수(fn) 추가 --%>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <html lang="ko">
 <head>
@@ -25,7 +20,6 @@
 
     <div class="page-actions">
 
-      <!-- 정렬 -->
       <form method="get" action="${pageContext.request.contextPath}/posts">
         <input type="hidden" name="keyword" value="${keyword}"/>
 
@@ -35,23 +29,24 @@
         </select>
       </form>
 
-      <!-- Create 드롭다운 버튼 (beginner disabled, expert로만 이동) -->
       <div class="create-dropdown" onclick="event.stopPropagation()">
         <button type="button" class="btn-primary" onclick="toggleCreateMenu()">
           + Create
         </button>
 
         <div id="createMenu" class="dropdown-menu">
-          <button type="button" class="dropdown-item disabled" disabled>
-            Beginner (준비중)
-          </button>
           <button type="button" class="dropdown-item"
-                  onclick="location.href='${pageContext.request.contextPath}/posts/new?mode=EXPERT'">
-            Expert
+                  onclick="location.href='${pageContext.request.contextPath}/editor#/beginner'">
+            Beginner Mode
+          </button>
+
+          <button type="button" class="dropdown-item"
+                  onclick="location.href='${pageContext.request.contextPath}/editor#/expert'">
+            Expert Mode
           </button>
         </div>
       </div>
-  </div>
+    </div>
   </div>
 
   <c:choose>
@@ -64,8 +59,10 @@
     <c:otherwise>
       <div class="card-grid">
         <c:forEach var="b" items="${list}">
+
           <div class="post-card"
-               onclick="location.href='${pageContext.request.contextPath}/posts/${b.id}'">
+               onclick="location.href='${pageContext.request.contextPath}/editor#/${fn:toLowerCase(b.mode)}?id=${b.id}'">
+
             <div class="card-color" data-seed="${b.id}"></div>
 
             <div class="card-body">
@@ -89,7 +86,6 @@
               </div>
             </div>
 
-            <!-- ⋮ 메뉴 (카드 클릭 방지) -->
             <div class="card-menu" onclick="event.stopPropagation()">
               <button type="button" class="icon-btn" onclick="toggleCardMenu(this)">⋮</button>
 
@@ -106,16 +102,12 @@
         </c:forEach>
       </div>
 
-      <!-- 페이지네이션 -->
       <c:if test="${totalPages > 1}">
         <div class="pagination">
-
-          <!-- 이전 -->
           <c:if test="${currentPage > 1}">
             <a href="?page=${currentPage - 1}&keyword=${keyword}&sort=${sort}">«</a>
           </c:if>
 
-          <!-- 페이지 번호 -->
           <c:forEach begin="1" end="${totalPages}" var="p">
             <a href="?page=${p}&keyword=${keyword}&sort=${sort}"
                class="${p == currentPage ? 'active' : ''}">
@@ -123,11 +115,9 @@
             </a>
           </c:forEach>
 
-          <!-- 다음 -->
           <c:if test="${currentPage < totalPages}">
             <a href="?page=${currentPage + 1}&keyword=${keyword}&sort=${sort}">»</a>
           </c:if>
-
         </div>
       </c:if>
     </c:otherwise>

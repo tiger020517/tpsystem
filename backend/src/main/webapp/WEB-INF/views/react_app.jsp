@@ -1,0 +1,4 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><link rel="icon" href="/W25_22200182/resources/favicon.ico"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Web site created using create-react-app"/><link rel="apple-touch-icon" href="/W25_22200182/resources/logo192.png"/><link rel="manifest" href="/W25_22200182/resources/manifest.json"/><title>React App</title><script defer="defer" src="<c:url value='/resources/static/js/main.dd38d6c4.js'/>"></script><link href="<c:url value='/resources/static/css/main.cffa6605.css'/>" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div></body></html>

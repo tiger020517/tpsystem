@@ -1,52 +1,49 @@
 package com.team.project.backend;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.format.DateTimeFormatter; // 날짜 포맷팅용
 import java.util.Date;
+import java.time.ZoneId;
 
-// Board DTO
+// Jackson 어노테이션
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class Board {
-    private int id; // 게시글 고유 번호
-    private String title; // 제목
-    private String memberId; // 작성자 id
-    private String mode; // 초보자 모드, 숙련자 모드
-    private String content;
+    private int id;
+    private String title;
+    private String memberId;
+    private String mode;
+    private String content; // JSON 데이터 내용
 
+    // DB에서 받아오는 날짜 원본
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public int getId() {
-        return id;
-    }
+    public Board() {}
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    // --- 기본 Getter & Setter ---
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public String getTitle() {
-        return title;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+    public String getMemberId() { return memberId; }
+    public void setMemberId(String memberId) { this.memberId = memberId; }
 
-    public String getMemberId() {
-        return memberId;
-    }
+    public String getMode() { return mode; }
+    public void setMode(String mode) { this.mode = mode; }
 
-    public void setMemberId(String memberId) {
-        this.memberId = memberId;
-    }
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
 
-    public String getMode() {
-        return mode;
-    }
+    // ==========================================================
+    // ★ [핵심 수정] 500 에러 박멸 구역
+    // ==========================================================
 
-    public void setMode(String mode) {
-        this.mode = mode;
-    }
-
+    // 1. Jackson아, 이 원본 날짜 객체는 건드리지 마! (에러 원인 차단)
+    @JsonIgnore
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -55,6 +52,7 @@ public class Board {
         this.createdAt = createdAt;
     }
 
+    @JsonIgnore
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
@@ -63,14 +61,27 @@ public class Board {
         this.updatedAt = updatedAt;
     }
 
-    // jsp용 변환 getter
-    public Date getCreatedAtDate() {
-        return createdAt == null ? null :
-                Date.from(createdAt.atZone(ZoneId.systemDefault()).toInstant());
+    // 2. 대신 이걸 가져가! (미리 문자열로 예쁘게 포장함)
+    // JSON에는 "createdAt": "2025-12-21 15:30:00" 형태로 나갑니다.
+    @JsonProperty("createdAt")
+    public String getCreatedAtString() {
+        if (this.createdAt == null) return "";
+        return this.createdAt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
+    @JsonProperty("updatedAt")
+    public String getUpdatedAtString() {
+        if (this.updatedAt == null) return "";
+        return this.updatedAt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+    }
+
+    // ==========================================================
+
+    // JSP용 호환 메서드 (유지)
+    public Date getCreatedAtDate() {
+        return createdAt == null ? null : Date.from(createdAt.atZone(ZoneId.systemDefault()).toInstant());
+    }
     public Date getUpdatedAtDate() {
-        return updatedAt == null ? null :
-                Date.from(updatedAt.atZone(ZoneId.systemDefault()).toInstant());
+        return updatedAt == null ? null : Date.from(updatedAt.atZone(ZoneId.systemDefault()).toInstant());
     }
 }

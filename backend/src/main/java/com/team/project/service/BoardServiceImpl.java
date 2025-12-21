@@ -7,14 +7,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// 게시판 실제 구현 클래스
 @Service
 public class BoardServiceImpl implements BoardService {
 
-    // MyBatis Mapper 주입
     private final BoardMapper boardMapper;
 
-    // 생ㅇ성자 주입 방식
     public BoardServiceImpl(BoardMapper boardMapper) {
         this.boardMapper = boardMapper;
     }
@@ -22,10 +19,12 @@ public class BoardServiceImpl implements BoardService {
     @Override
     public List<Board> getBoards(Members member, String keyword, String sort, int limit, int offset) {
 
-        if ("ADMIN".equals(member.getRole())) {
+        // ★ 수정됨: ID가 "admin" 이면 전체 글 조회
+        if ("admin".equals(member.getMemberId())) {
             return boardMapper.findAll(keyword, sort, limit, offset);
         }
 
+        // 일반 유저는 내 글만 조회
         return boardMapper.findByMemberAndKeyword(
                 member.getMemberId(),
                 keyword,
@@ -38,7 +37,8 @@ public class BoardServiceImpl implements BoardService {
     @Override
     public int countBoards(Members member, String keyword) {
 
-        if ("ADMIN".equals(member.getRole())) {
+        // ★ 수정됨: ID가 "admin" 이면 전체 글 개수
+        if ("admin".equals(member.getMemberId())) {
             return boardMapper.countAll(keyword);
         }
 
@@ -48,59 +48,37 @@ public class BoardServiceImpl implements BoardService {
         );
     }
 
-    // 게시글 하나 들어가기 (수정)
     @Override
     public Board getBoard(int id) {
         return boardMapper.findById(id);
     }
 
-    // 게시글 생성
-        // title, memberId, mode 값이 담긴 Board 객체를 DB에 저장함
     @Override
     public void createBoard(Board board) {
         boardMapper.insert(board);
     }
 
-    // 게시글 수정
     @Override
     public void updateBoard(Board board, String loginMemberId) {
-
-        // 저장된 기존 게시글 조회
         Board savedBoard = boardMapper.findById(board.getId());
+        if (savedBoard == null) throw new IllegalArgumentException("게시물이 존재하지 않습니다.");
 
-        // 게시글이 존재하지 않는 경우
-        if (savedBoard == null) {
-            throw new IllegalArgumentException("게시물이 존재하지 않습니다.");
-        }
-
-        // 작성자가 아닌 경우 수정 불가능하게 (임시 방패)
+        // 본인 확인 (관리자 admin 계정은 수정도 맘대로 하게 해줄까요? 필요하면 조건 추가)
         if (!savedBoard.getMemberId().equals(loginMemberId)) {
             throw new SecurityException("수정 권한이 없습니다.");
         }
-
-        // 수정 실행
         boardMapper.update(board);
     }
 
-    // 게시글 삭제
     @Override
     public void deleteBoard(int id, String loginMemberId) {
-
-        // DB에 저장된 기존에 있던 게시글 조회
         Board savedBoard = boardMapper.findById(id);
+        if (savedBoard == null) throw new IllegalArgumentException("게시물이 존재하지 않습니다.");
 
-        // 없는 경우
-        if (savedBoard == null) {
-            throw new IllegalArgumentException("게시물이 존재하지 않습니다.");
-        }
-
-        // 다른 사람의 글인 경우
-        if (!savedBoard.getMemberId().equals(loginMemberId)) {
+        // ★ 관리자(admin)는 남의 글도 삭제 가능하게 허용!
+        if (!"admin".equals(loginMemberId) && !savedBoard.getMemberId().equals(loginMemberId)) {
             throw new SecurityException("삭제 권한이 없습니다.");
         }
-
-        // 삭제 진행
         boardMapper.delete(id);
     }
-
 }

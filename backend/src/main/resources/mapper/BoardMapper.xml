@@ -3,25 +3,18 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<!--
-    BoardMapper 인터페이스와 매핑됨
-    게시판 관련 SQL 정의
- -->
 <mapper namespace="com.team.project.mapper.BoardMapper">
 
-    <!--
-    ResultMap 사용
-    -->
     <resultMap id="boardMap" type="com.team.project.backend.Board">
         <id property="id" column="id"/>
         <result property="title" column="title"/>
+        <result property="content" column="content"/>
         <result property="memberId" column="member_id"/>
         <result property="mode" column="mode"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
     </resultMap>
 
-    <!-- 기본 정렬 -->
     <sql id="orderBy">
         <choose>
             <when test="sort == 'title'">
@@ -33,27 +26,17 @@
         </choose>
     </sql>
 
-    <!--
-        memberid: 작성자 id
-        keyword: 제목 검색어
-            -> 키워드 없으면 전체 조회
-            -> 키워드(검색어) 있으면 Like로 포함하는거 검색
-    -->
     <select id="findByMemberAndKeyword" resultMap="boardMap">
         SELECT *
         FROM posts
         WHERE member_id = #{memberId}
-
         <if test="keyword != null and keyword != ''">
             AND title LIKE CONCAT('%', #{keyword}, '%')
         </if>
-
         <include refid="orderBy"/>
-
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <!-- 사용자 글 개수 -->
     <select id="countByMemberAndKeyword" resultType="int">
         SELECT COUNT(*) FROM posts
         WHERE member_id = #{memberId}
@@ -62,20 +45,16 @@
         </if>
     </select>
 
-    <!-- admin 전체 조회 -->
     <select id="findAll" resultMap="boardMap">
         SELECT *
         FROM posts
         <if test="keyword != null and keyword != ''">
             WHERE title LIKE CONCAT('%', #{keyword}, '%')
         </if>
-
         <include refid="orderBy"/>
-
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <!-- admin 전체 개수 -->
     <select id="countAll" resultType="int">
         SELECT COUNT(*) FROM posts
         <if test="keyword != null and keyword != ''">
@@ -83,7 +62,6 @@
         </if>
     </select>
 
-    <!-- 제목 검색 -->
     <select id="findByMemberIdAndTitle" resultMap="boardMap">
         SELECT * FROM posts
         WHERE member_id = #{memberId}
@@ -91,9 +69,6 @@
         ORDER BY created_at DESC
     </select>
 
-    <!-- 이 아래로 게시판 CRUD -->
-
-    <!-- 전체 게시글 -->
     <select id="findAllByMemberId" resultMap="boardMap">
         SELECT * FROM posts
         WHERE member_id = #{memberId}
@@ -104,14 +79,15 @@
         SELECT * FROM posts WHERE id = #{id}
     </select>
 
-    <insert id="insert">
-        INSERT INTO posts (title, member_id, mode)
-        VALUES (#{title}, #{memberId}, #{mode})
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO posts (title, content, member_id, mode)
+        VALUES (#{title}, #{content}, #{memberId}, #{mode})
     </insert>
 
     <update id="update">
         UPDATE posts
         SET title = #{title},
+            content = #{content},
             mode = #{mode}
         WHERE id = #{id}
     </update>
@@ -119,6 +95,5 @@
     <delete id="delete">
         DELETE FROM posts WHERE id = #{id}
     </delete>
-
 
 </mapper>

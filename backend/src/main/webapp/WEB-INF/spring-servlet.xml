@@ -33,6 +33,7 @@
     <mvc:resources mapping="/css/**" location="/css/" />
     <mvc:resources mapping="/images/**" location="/images/" />
     <mvc:resources mapping="/js/**" location="/js/" />
+    <mvc:resources mapping="/resources/**" location="/resources/" />
 
     <!-- 컨트롤러, 서비스 자동 스캔할 위치 -->
     <context:component-scan base-package="com.team.project"/>
