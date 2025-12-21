@@ -31,7 +31,7 @@ const BeginnerMode = () => {
     const id = params.get("id");
 
     if (id) {
-      fetch(`/api/board/${id}`)
+      fetch('/W25_22200182_1/api/board/${id}')
         .then((res) => res.json())
         .then((result) => {
           if (result.status === "success") {
@@ -82,7 +82,7 @@ const BeginnerMode = () => {
     };
 
     try {
-      const response = await fetch('/api/board/save', {
+      const response = await fetch('/W25_22200182_1/api/board/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

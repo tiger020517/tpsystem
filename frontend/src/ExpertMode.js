@@ -100,7 +100,7 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
     const id = params.get("id");
 
     if (id) {
-      fetch(`/api/board/${id}`)
+      fetch('/W25_22200182_1/api/board/${id}')
         .then(res => res.json())
         .then(result => {
           if (result.status === "success") {
@@ -133,7 +133,7 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
     };
 
     try {
-      const response = await fetch('/api/board/save', {
+      const response = await fetch('/W25_22200182_1/api/board/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
