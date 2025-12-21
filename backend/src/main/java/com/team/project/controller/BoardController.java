@@ -57,4 +57,26 @@ public class BoardController {
 
         return "posts/list";
     }
+    @GetMapping("/{id}")
+    public Map<String, Object> getBoardDetail(@PathVariable int id) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            // 기존 Service 재활용 (팀원 코드가 getBoard(id)를 이미 가지고 있음!)
+            Board board = boardService.getBoard(id);
+
+            if (board != null) {
+                response.put("status", "success");
+                response.put("data", board); // board.content 안에 JSON이 들어있음
+            } else {
+                response.put("status", "fail");
+                response.put("message", "존재하지 않는 게시글입니다.");
+            }
+        } catch (Exception e) {
+            response.put("status", "error");
+            response.put("message", e.getMessage());
+        }
+
+        return response;
+    }
 }
