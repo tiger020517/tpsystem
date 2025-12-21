@@ -43,50 +43,57 @@ const BeginnerMode = () => {
   };
 
   // --- [핵심] Mermaid 생성 로직 수정 ---
+// --- [수정됨] 1:1 순서대로 연결하는 깔끔한 버전 ---
   const generateMermaid = () => {
     let diagram = `classDiagram\n  direction TB\n`;
 
     // 1. Root_Problem
-    // 1단계(속성), 2단계(메서드화)
-    const pTitle = (formData.step1 || "문제미정").replace(/"/g, "'").substring(0, 15);
+    const pTitle = (formData.step1 || "문제미정").replace(/\s/g, "_").replace(/"/g, "'").substring(0, 15);
     const pScope = (formData.step2 || "범위미정").replace(/"/g, "'");
     
-    diagram += `  class Root_Problem {\n     문제 정의: ${pTitle}\n    범위: ("${pScope}")\n  }\n`;
+    diagram += `  class Root_Problem {\n    문제_정의: ${pTitle}\n    범위: ("${pScope}")\n  }\n`;
 
-    // 2. Component_N (3단계+4단계)
+    // 2. Component_N (클래스 정의 및 Root 연결)
     formData.step3.forEach((item, index) => {
       const className = `Component_${index + 1}`;
       const name = (item.name || "요소").replace(/\s/g, "_");
-      // 4단계 내용은 () 안에 넣어서 메서드처럼 표현 -> 3번째 칸으로 이동
       const detail = (formData.step4[item.id] || "내용없음").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 20);
       
-      diagram += `  class ${className} {\n    요소: ${name}\n     비중: ${item.weight}%\n    Detail: ("${detail}")\n  }\n`;
-      
-      // 화살표: Root -> Component (아래로 흐름)
+      diagram += `  class ${className} {\n    요소: ${name}\n    비중: ${item.weight}%\n    Detail: ("${detail}")\n  }\n`;
       diagram += `  Root_Problem --> ${className}\n`;
     });
 
-    // 3. Ability_N (5단계+6단계)
+    // 3. Ability_N (클래스 정의만 먼저 수행)
     formData.step5.forEach((item, index) => {
       const className = `Ability_${index + 1}`;
       const name = (item.name || "능력").replace(/\s/g, "_");
-      // 6단계 내용은 () 안에 넣어서 메서드처럼 표현
       const detail = (formData.step6[item.id] || "내용없음").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 20);
 
       diagram += `  class ${className} {\n    능력: ${name}\n    활용: ("${detail}")\n  }\n`;
-
-      // 화살표: 모든 Component -> Ability (M:N 관계 표현)
-      // (너무 복잡하면 대표로 첫번째 Component와만 연결할 수도 있음. 여기선 전체 연결)
-      formData.step3.forEach((_, cIdx) => {
-         diagram += `  Component_${cIdx + 1} --> ${className}\n`;
-      });
     });
 
-    // 4. Final_Solution (7단계)
-    const solText = (formData.step7 || "해결책미정").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 30);
-    diagram += `  class Final_Solution {\n    결론: "${solText}"\n  한마디: (당신의 문제가 해결되길 바랍니다.)}\n`;
+    // ★ [핵심 변경] 연결 로직 분리 (1:1 매칭)
+    // Component 1 -> Ability 1, Component 2 -> Ability 2 ...
+    // 능력이 부족하면 마지막 능력으로 연결
+    formData.step3.forEach((_, cIdx) => {
+        let targetIdx = cIdx; // 같은 인덱스를 찾음
+        
+        // 만약 능력이 요소보다 적으면, 마지막 능력으로 연결 (에러 방지)
+        if (targetIdx >= formData.step5.length) {
+            targetIdx = formData.step5.length - 1;
+        }
 
-    // 화살표: Ability -> Solution
+        // 연결할 능력이 존재할 때만 선 그리기
+        if (formData.step5[targetIdx]) {
+            diagram += `  Component_${cIdx + 1} --> Ability_${targetIdx + 1}\n`;
+        }
+    });
+
+    // 4. Final_Solution
+    const solText = (formData.step7 || "해결책미정").replace(/"/g, "'").replace(/\n/g, " ").substring(0, 30);
+    diagram += `  class Final_Solution {\n    결론: "${solText}"\n    한마디: (해결되길 바랍니다)\n  }\n`;
+
+    // Ability -> Solution
     formData.step5.forEach((_, aIdx) => {
       diagram += `  Ability_${aIdx + 1} --> Final_Solution\n`;
     });
