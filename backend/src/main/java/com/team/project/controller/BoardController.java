@@ -1,15 +1,20 @@
 package com.team.project.controller;
 
-import com.team.project.backend.Board;
-import com.team.project.backend.Members;
-import com.team.project.service.BoardService;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpSession;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import javax.servlet.http.HttpSession;
-import java.util.List;
+import com.team.project.backend.Board;
+import com.team.project.backend.Members;
+import com.team.project.service.BoardService;
 
 
 // 게시판 목록 조회 컨트롤러 (검색 중심 게시판)
