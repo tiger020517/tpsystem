@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom"; // 라우터 훅
 import mermaid from "mermaid";
 
 mermaid.initialize({
@@ -10,6 +11,9 @@ mermaid.initialize({
 
 const BeginnerMode = () => {
   const [step, setStep] = useState(1);
+  const location = useLocation(); // URL 파라미터 읽기용
+  const fileInputRef = useRef(null); // 파일 업로드용
+  const mermaidRef = useRef(null);   // Mermaid 렌더링용
 
   // 7단계 데이터 구조
   const [formData, setFormData] = useState({
@@ -22,20 +26,22 @@ const BeginnerMode = () => {
     step7: "", 
   });
 
-  const mermaidRef = useRef(null);
-
   // --- [1] 데이터 로딩 (Load) ---
   useEffect(() => {
-    // URL에서 ?id=숫자 파라미터 확인
-    const params = new URLSearchParams(window.location.search);
+    // HashRouter 내부의 쿼리 스트링(?id=5) 읽기
+    const params = new URLSearchParams(location.search);
     const id = params.get("id");
 
+	console.log("현재 URL ID:", id);
     if (id) {
-      fetch('/W25_22200182_1/api/board/${id}')
+      // 백엔드 API 호출 (프로젝트 이름 포함)
+      fetch(`/W25_22200182_1/api/board/${id}`)
         .then((res) => res.json())
         .then((result) => {
+		  console.log("서버 응답:", result);
           if (result.status === "success") {
             const board = result.data;
+			console.log("DB Content 내용:", board.content);
             if (board.content) {
               // DB의 JSON 문자열을 객체로 변환하여 상태 적용
               const parsedData = JSON.parse(board.content);
@@ -47,7 +53,7 @@ const BeginnerMode = () => {
         })
         .catch((err) => console.error("API Error:", err));
     }
-  }, []);
+  }, [location]);
 
   // --- [2] 입력 핸들러 ---
   const handleTextChange = (e, field) => {
@@ -68,17 +74,55 @@ const BeginnerMode = () => {
     setFormData({ ...formData, [stepKey]: { ...formData[stepKey], [parentId]: value } });
   };
 
-  // --- [3] DB 저장 핸들러 (Save) ---
+  // --- [3] JSON 파일 다운로드 (Export) ---
+  const handleDownload = () => {
+    const jsonString = JSON.stringify(formData, null, 2);
+    const blob = new Blob([jsonString], { type: "application/json" });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = `TPSystem_${Date.now()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(href);
+  };
+
+  // --- [4] JSON 파일 업로드 (Import) ---
+  const handleUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const json = JSON.parse(event.target.result);
+        setFormData(json);
+        alert("파일을 성공적으로 불러왔습니다!");
+      } catch (err) {
+        console.error(err);
+        alert("JSON 파일 형식이 잘못되었습니다.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = ''; // 초기화
+  };
+
+  // --- [5] DB 저장 핸들러 (Save) ---
   const handleSave = async () => {
     if (!formData.step1) {
       alert("1단계 문제 정의는 필수입니다!");
       return;
     }
 
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id") || 0; // ID가 있으면 수정, 없으면 0(생성)
+
     const payload = {
+      id: id, 
       title: formData.step1,
       mode: "BEGINNER",
-      content: JSON.stringify(formData), // 객체를 JSON 문자열로 변환
+      content: JSON.stringify(formData), 
     };
 
     try {
@@ -91,8 +135,8 @@ const BeginnerMode = () => {
       const result = await response.json();
       if (result.status === 'success') {
         alert("성공적으로 저장되었습니다! 💾");
-        // 저장 후 목록으로 이동하고 싶으면 아래 주석 해제
-        // window.location.href = "http://localhost:8080/posts";
+        // 저장 후 메인 게시판으로 이동
+        window.location.href = "/W25_22200182_1/posts";
       } else {
         alert("저장 실패: " + result.message);
       }
@@ -102,7 +146,7 @@ const BeginnerMode = () => {
     }
   };
 
-  // --- [4] Mermaid 생성 로직 (1:1 연결) ---
+  // --- [6] Mermaid 생성 로직 ---
   const generateMermaid = () => {
     let diagram = `classDiagram\n  direction TB\n`;
 
@@ -125,7 +169,6 @@ const BeginnerMode = () => {
       diagram += `  class ${className} {\n    능력: ${name}\n    활용: ("${detail}")\n  }\n`;
     });
 
-    // 1:1 연결 로직
     formData.step3.forEach((_, cIdx) => {
         let targetIdx = cIdx;
         if (targetIdx >= formData.step5.length) targetIdx = formData.step5.length - 1;
@@ -157,7 +200,7 @@ const BeginnerMode = () => {
     }
   }, [formData, step]);
 
-  // --- [5] UI 렌더링 ---
+  // --- [7] UI 렌더링 ---
   const renderStep = () => {
     switch (step) {
       case 1: return (
@@ -236,13 +279,32 @@ const BeginnerMode = () => {
       <div className="wizard-panel">
         <div className="step-indicator">Step {step} / 7</div>
         {renderStep()}
+        
         <div className="nav-buttons">
           <button disabled={step === 1} onClick={() => setStep(step - 1)}>이전</button>
+          
+          {/* JSON 저장/불러오기 버튼 */}
+          <div style={{display:'flex', gap:'5px'}}>
+            <button onClick={handleDownload} style={{background:'#6c757d', color:'white'}}>JSON 저장</button>
+            <button onClick={() => fileInputRef.current.click()} style={{background:'#17a2b8', color:'white'}}>JSON 불러오기</button>
+            <input type="file" accept=".json" ref={fileInputRef} style={{display: 'none'}} onChange={handleUpload} />
+          </div>
+
           {step < 7 ? (
             <button onClick={() => setStep(step + 1)}>다음</button>
           ) : (
             <button className="btn-save" onClick={handleSave}>DB 저장</button>
           )}
+        </div>
+
+        {/* 목록으로 돌아가기 */}
+        <div style={{marginTop: '20px', borderTop:'1px solid #eee', paddingTop:'10px', textAlign:'center'}}>
+            <button 
+                onClick={() => window.location.href = "/W25_22200182_1/posts"}
+                style={{background: 'transparent', border: '1px solid #ccc', color:'#666', padding:'8px 16px', cursor:'pointer'}}
+            >
+                🔙 목록으로 돌아가기 (저장 안 함)
+            </button>
         </div>
       </div>
       <div className="visual-panel">
