@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import mermaid from "mermaid";
-// 위에 만든 parseDSL 함수가 같은 파일에 있다고 가정하거나 import 하세요.
-// import { parseDSL } from "./utils/dslParser"; 
 
 mermaid.initialize({
   startOnLoad: true,
@@ -11,7 +9,7 @@ mermaid.initialize({
   class: { useMaxWidth: false },
 });
 
-// --- 아까 만든 파서 함수 (여기 포함시킴) ---
+// --- DSL 파서 (텍스트 -> JSON 변환) ---
 const parseDSL = (text) => {
   const lines = text.split("\n");
   const data = {
@@ -29,7 +27,7 @@ const parseDSL = (text) => {
     } else if (l.startsWith("C:")) {
       const content = l.substring(2).trim();
       const parts = content.split("->");
-      let namePart = parts[0].trim();
+      const namePart = parts[0].trim();
       const detail = parts[1] ? parts[1].trim() : "";
       
       let weight = 0;
@@ -56,7 +54,6 @@ const parseDSL = (text) => {
 };
 
 const ExpertMode = () => {
-  // 초기값: 사용자가 바로 이해할 수 있는 템플릿 제공
   const [code, setCode] = useState(`P: 프로젝트 배포 실패
 S: DevOps, Network
 
@@ -70,7 +67,43 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
 
   const mermaidRef = useRef(null);
 
-  // --- Mermaid 생성 로직 (BeginnerMode와 100% 동일하게 유지) ---
+  // --- ★ DB 저장 핸들러 ---
+  const handleSave = async () => {
+    // 1. DSL 파싱
+    const parsedData = parseDSL(code);
+
+    if (!parsedData.step1) {
+      alert("P: (문제 정의)는 필수입니다!");
+      return;
+    }
+
+    // 2. 데이터 포장 (BeginnerMode와 호환되는 JSON 구조)
+    const payload = {
+      title: parsedData.step1,
+      mode: "EXPERT",
+      content: JSON.stringify(parsedData)
+    };
+
+    try {
+      const response = await fetch('/api/board/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+      if (result.status === 'success') {
+        alert("전문가 모드 저장 완료! 💾");
+      } else {
+        alert("저장 실패: " + result.message);
+      }
+    } catch (error) {
+      console.error("Save Error:", error);
+      alert("서버 연결 실패");
+    }
+  };
+
+  // --- Mermaid 생성 (BeginnerMode와 동일 로직) ---
   const generateMermaid = (formData) => {
     let diagram = `classDiagram\n  direction TB\n`;
 
@@ -112,44 +145,39 @@ SOL: 문서를 보고 설정을 고친 뒤, 토큰을 갱신하여 재배포한�
     return diagram;
   };
 
-  // --- 실시간 변환 효과 ---
   useEffect(() => {
     if (mermaidRef.current) {
       mermaidRef.current.removeAttribute("data-processed");
       mermaidRef.current.innerHTML = "";
       try {
-        // 1. DSL 텍스트 -> 데이터 구조로 파싱
         const parsedData = parseDSL(code);
-        // 2. 데이터 구조 -> Mermaid 코드로 변환
         const mermaidCode = generateMermaid(parsedData);
-        // 3. 렌더링
         mermaid.render("mermaid-expert-" + Date.now(), mermaidCode).then((res) => {
           mermaidRef.current.innerHTML = res.svg;
         });
-      } catch (e) { console.log("Parsing/Drawing...", e); }
+      } catch (e) { console.log("Drawing...", e); }
     }
   }, [code]);
 
   return (
     <div style={{ display: "flex", height: "100vh" }}>
-      {/* 왼쪽: DSL 에디터 */}
-      <div style={{ flex: 1, borderRight: "1px solid #ddd" }}>
+      <div style={{ flex: 1, borderRight: "1px solid #ddd", display: 'flex', flexDirection: 'column' }}>
+        <div style={{padding: '10px', background: '#282c34', color:'white', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+            <span>TPSystem Expert Mode (DSL)</span>
+            <button onClick={handleSave} style={{padding:'5px 15px', background:'#4caf50', color:'white', border:'none', cursor:'pointer', borderRadius:'4px'}}>
+              DB 저장
+            </button>
+        </div>
         <Editor
           height="100%"
           defaultLanguage="yaml"
           theme="vs-dark"
           value={code}
           onChange={(value) => setCode(value || "")}
-          options={{
-            minimap: { enabled: false },
-            fontSize: 14,
-            lineNumbers: "on",
-            wordWrap: "on"
-          }}
+          options={{ minimap: { enabled: false }, fontSize: 14, wordWrap: "on" }}
         />
       </div>
-      {/* 오른쪽: 시각화 뷰어 */}
-      <div style={{ flex: 1, padding: "20px", background: "#f8f9fa", display:'flex', justifyContent:'center', alignItems:'start' }}>
+      <div style={{ flex: 1, padding: "20px", background: "#f8f9fa", display:'flex', justifyContent:'center', alignItems:'start', overflow:'auto' }}>
         <div ref={mermaidRef} style={{width:'100%'}}></div>
       </div>
     </div>
